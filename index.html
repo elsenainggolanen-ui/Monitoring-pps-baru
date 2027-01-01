@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring PPS - Area Baru Else</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f9;color:#222}
+header{background:#d32f2f;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;font-size:14px}
+.cards{display:flex;gap:10px;padding:12px;flex-wrap:wrap;justify-content:center}
+.card{background:#fff;border-radius:10px;padding:12px 16px;min-width:140px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.card b{font-size:20px;color:#d32f2f;display:block}
+.card span{font-size:12px;color:#666}
+.controls{padding:0 12px 10px;max-width:1100px;margin:auto}
+.controls input{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd}
+.wrap{padding:0 12px 20px;max-width:1100px;margin:auto;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+th{background:#d32f2f;color:#fff;padding:10px;font-size:12px}
+td{padding:8px;border-bottom:1px solid #eee;font-size:13px;text-align:center}
+td.left{text-align:left;font-weight:bold}
+input.act{width:70px;padding:6px;text-align:center;border:1px solid #ddd;border-radius:6px}
+.bar{height:8px;background:#eee;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2e7d32}
+footer{text-align:center;padding:12px;font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<header>
+<h1>MONITORING PPS - AREA BARU</h1>
+<p>AC: Else Nainggolan | Periode: Januari 2027 | 19 Toko | Basis Target: Desember 2026</p>
+</header>
+
+<div class="cards">
+<div class="card"><span>Total Target PSM</span><b id="totPSM">52.219</b></div>
+<div class="card"><span>Total Target PWP</span><b id="totPWP">13.167</b></div>
+<div class="card"><span>Total Target Sertis</span><b id="totSER">7.110</b></div>
+<div class="card"><span>Total Target PPS</span><b id="totPPS">72.496</b></div>
+<div class="card"><span>Total Actual PPS</span><b id="totACT">0</b></div>
+</div>
+
+<div class="controls"><input id="cari" placeholder="Cari kode / nama toko... contoh: PANCUR / W053" oninput="filter()"></div>
+
+<div class="wrap">
+<table>
+<thead>
+<tr><th>KD</th><th>TOKO</th><th>Target PSM</th><th>Actual PSM</th><th>% PSM</th><th>Target PWP</th><th>Actual PWP</th><th>% PWP</th><th>Target Sertis</th><th>Actual Sertis</th><th>% Sertis</th><th>Total PPS</th></tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+<footer>Data target dari file Desember 2026 - W966 pakai rata-rata karena belum ada data Desember</footer>
+
+<script>
+const data=[
+["W053","FLAMBOYAN",3351,744,345],
+["W096","TEMBAKAU RAYA",1486,448,367],
+["W106","CENGKEH RAYA",2755,578,347],
+["W111","SETIA BUDI UJUNG",3709,903,488],
+["W150","TANJUNG SELAMAT",1799,485,319],
+["W233","PANCUR BATU",2496,692,438],
+["W281","PANCUR BATU 2",2135,754,384],
+["W321","FLAMBOYAN TJ.SELAMAT",2404,419,228],
+["W351","SIMPANG PEMDA",2768,525,308],
+["W378","PANCUR BATU RAYA",2789,936,402],
+["W406","BUNGA LAU",3005,772,369],
+["W413","DESA HULU",3764,948,397],
+["W505","J.GINTING S.SELAYANG",3056,896,349],
+["W545","TJ SELAMAT SUNGGAL",2975,535,345],
+["W547","BESAR TANJUNG ANOM",2419,668,490],
+["W672","LAU CIH",2969,729,376],
+["W854","JALAN GLUGUR RIMBUN",2230,588,364],
+["W887","TUNTUNGAN",3361,854,420],
+["W966","SEMBAHE BARU",2748,693,374],
+];
+const tb=document.getElementById("tbody");
+data.forEach((d,i)=>{
+  const total=d[2]+d[3]+d[4];
+  tb.innerHTML+=`<tr>
+  <td>${d[0]}</td><td class="left">${d[1]}</td>
+  <td>${d[2].toLocaleString('id-ID')}</td><td><input class="act" type="number" value="0" oninput="hitung()"></td><td id="p${i}">0%</td>
+  <td>${d[3].toLocaleString('id-ID')}</td><td><input class="act" type="number" value="0" oninput="hitung()"></td><td id="w${i}">0%</td>
+  <td>${d[4].toLocaleString('id-ID')}</td><td><input class="act" type="number" value="0" oninput="hitung()"></td><td id="s${i}">0%</td>
+  <td><b>${total.toLocaleString('id-ID')}</b></td></tr>`;
+});
+function hitung(){
+  let tot=0;
+  const inputs=document.querySelectorAll(".act");
+  data.forEach((d,i)=>{
+    const a1=+inputs[i*3].value||0, a2=+inputs[i*3+1].value||0, a3=+inputs[i*3+2].value||0;
+    document.getElementById("p"+i).innerText=Math.round(a1/d[2]*100)+"%";
+    document.getElementById("w"+i).innerText=Math.round(a2/d[3]*100)+"%";
+    document.getElementById("s"+i).innerText=Math.round(a3/d[4]*100)+"%";
+    tot+=a1+a2+a3;
+  });
+  document.getElementById("totACT").innerText=tot.toLocaleString('id-ID');
+}
+function filter(){
+  const q=document.getElementById("cari").value.toLowerCase();
+  document.querySelectorAll("#tbody tr").forEach(tr=>{
+    tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none";
+  });
+}
+</script>
+</body>
+</html>
